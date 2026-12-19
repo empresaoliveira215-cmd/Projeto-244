@@ -1,0 +1,36 @@
+name: Build GTA Brasil APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container:
+      image: barichello/godot-ci:4.3
+
+    steps:
+      - name: Baixar arquivos
+        uses: actions/checkout@v4
+
+      - name: Extrair jogo
+        run: unzip -o gta-brasil.zip -d .
+
+      - name: Preparar projeto
+        working-directory: gta-brasil
+        run: |
+          godot --headless --path . --import
+
+      - name: Gerar APK
+        working-directory: gta-brasil
+        run: |
+          mkdir -p build/android
+          godot --headless --path . --export-debug "Android" build/android/gta-brasil.apk
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: gta-brasil-apk
+          path: gta-brasil/build/android/gta-brasil.apk
